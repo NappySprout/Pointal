@@ -25,86 +25,83 @@ Super minimal Android launcher with only HomeView and AllAppsView. Each view sho
 ## Phase 2: Data Layer
 
 ### ✅ Task 2.1: Create Data Models
-- [ ] Create `AppInfo` data class for representing installed apps
-- [ ] Create `HomeAppEntity` Room entity for home screen apps
+- [x] Create `AppInfo` data class for representing installed apps
+- [x] Create `HomeAppEntity` Room entity for home screen apps
 - **Verification**: Data classes compile without errors
 
 #### Task 2.1.1: AppInfo Data Class Design
-- [ ] Define core fields: packageName, appName, icon, launchIntent, isSystemApp
-- [ ] Implement data class with proper equals/hashCode
-- [ ] Add extension functions: launch(), openAppInfo(), uninstall()
-- [ ] Implement Comparable interface for alphabetical sorting
-- [ ] Add proper null safety for optional fields
+- [x] Define core fields: packageName, appName, icon, launchIntent, isSystemApp
+- [x] Implement data class with proper equals/hashCode
+- [x] Add extension functions: launch(), openAppInfo(), uninstall()
+- [x] Implement Comparable interface for alphabetical sorting
+- [x] Add proper null safety for optional fields
 - **Verification**: AppInfo compiles and supports all required operations
 
 #### Task 2.1.2: HomeAppEntity Room Entity Design
-- [ ] Define entity with composite primary key (packageName + position)
-- [ ] Add fields: packageName, position, addedTimestamp
-- [ ] Configure Room annotations (@Entity, @PrimaryKey)
-- [ ] Ensure position is 0-based integer for ordering
+- [x] Define entity with composite primary key (packageName + position)
+- [x] Add fields: packageName, position, addedTimestamp
+- [x] Configure Room annotations (@Entity, @PrimaryKey)
+- [x] Ensure position is 0-based integer for ordering
 - **Verification**: Room entity generates without build errors
 
 ### ✅ Task 2.2: Database Setup
-- [ ] Create `HomeAppDao` with CRUD operations
-- [ ] Create `AppDatabase` Room database
-- [ ] Add database singleton pattern
+- [x] Create `HomeAppDao` with CRUD operations
+- [x] Create `AppDatabase` Room database
+- [x] Add database singleton pattern
 - **Verification**: Database initializes without crashes
 
 #### Task 2.2.1: HomeAppDao Implementation
-- [ ] Create interface with @Dao annotation
-- [ ] Implement getAllHomeApps() query ordered by position
-- [ ] Implement getHomeApp(packageName) for single app lookup
-- [ ] Implement addHomeApp() with conflict resolution
-- [ ] Implement removeHomeApp() and removeHomeAppByPackage()
-- [ ] Add decrementPositionsAfter() for position management
-- [ ] Add getMaxPosition() and getHomeAppCount() utility queries
+- [x] Create interface with @Dao annotation
+- [x] Implement getAllHomeApps() query ordered by position
+- [x] Implement getHomeApp(packageName) for single app lookup
+- [x] Implement addHomeApp() with conflict resolution
+- [x] Implement removeHomeApp() and removeHomeAppByPackage()
+- [x] Add decrementPositionsAfter() for position management
+- [x] Add getMaxPosition() and getHomeAppCount() utility queries
 - **Verification**: All DAO methods compile and return correct types
 
 #### Task 2.2.2: AppDatabase Room Setup
-- [ ] Create abstract class extending RoomDatabase
-- [ ] Add @Database annotation with entities and version
-- [ ] Define abstract homeAppDao() method
-- [ ] Implement database singleton with proper synchronization
-- [ ] Add fallbackToDestructiveMigration for development
+- [x] Create abstract class extending RoomDatabase
+- [x] Add @Database annotation with entities and version
+- [x] Define abstract homeAppDao() method
+- [x] Implement database singleton with proper synchronization
+- [x] Add fallbackToDestructiveMigration for development
 - **Verification**: Database builds and initializes without crashes
 
-### ✅ Task 2.3: App Discovery Service
-- [ ] Create `AppDiscoveryService` to fetch installed apps
-- [ ] Implement package manager integration
-- [ ] Add sorting by app name (alphabetical)
-- [ ] Filter out system apps appropriately
-- **Verification**: Can retrieve and display list of installed apps
+### ✅ Task 2.3: App Discovery Function
+- [x] Create `getAllLaunchableApps()` function to fetch launchable apps
+- [x] Use `queryIntentActivities()` for efficient app discovery
+- [x] Add sorting by app name (alphabetical, case-insensitive)
+- [x] Direct filtering via ACTION_MAIN + CATEGORY_LAUNCHER
+- **Verification**: Can retrieve and display list of launchable apps
 
-#### Task 2.3.1: AppDiscoveryService Interface Design
-- [ ] Define interface with suspend functions: getAllInstalledApps(), getFilteredApps(), refreshAppList()
-- [ ] Create implementation class with Context and PackageManager dependencies
-- [ ] Add private fields for caching: cachedAppList, lastRefreshTime, cacheValidityDuration
-- [ ] Design coroutine scope for background operations
-- **Verification**: Interface compiles and follows suspend function patterns
+#### Task 2.3.1: Function Design & Implementation
+- [x] Create simple suspend function with Context parameter
+- [x] Use `queryIntentActivities()` instead of `getInstalledPackages()`
+- [x] Direct `AppInfo` creation from `ResolveInfo` objects
+- [x] Execute on background thread with `withContext(Dispatchers.IO)`
+- **Verification**: Function compiles and executes efficiently
 
-#### Task 2.3.2: PackageManager Integration
-- [ ] Implement fetchAppsFromPackageManager() private method
-- [ ] Create createAppInfo() helper to convert PackageInfo to AppInfo
-- [ ] Implement getLaunchIntent() for app launching capability
-- [ ] Add proper error handling for PackageManager exceptions
-- [ ] Handle icon loading with fallback for missing icons
-- **Verification**: Can successfully query PackageManager and create AppInfo objects
+#### Task 2.3.2: Optimized PackageManager Integration
+- [x] Use proper launcher intent query (ACTION_MAIN + CATEGORY_LAUNCHER)
+- [x] Direct data extraction from ResolveInfo (no extra PackageManager calls)
+- [x] Simplified app creation without unnecessary abstractions
+- [x] Trust Android API contracts (no defensive programming)
+- **Verification**: Efficient querying with minimal API calls
 
-#### Task 2.3.3: App Filtering Logic
-- [ ] Implement shouldIncludeApp() filtering logic
-- [ ] Create isSystemApp() detection method
-- [ ] Add isWhitelistedSystemApp() for useful system apps (Calculator, Camera, etc.)
-- [ ] Filter for apps with launch intents and enabled status
-- [ ] Test filtering with various app types (user, system, disabled)
-- **Verification**: Filtering returns appropriate apps and excludes unwanted system apps
+#### Task 2.3.3: Simplified Logic
+- [x] Remove complex filtering - rely on Android's intent system
+- [x] No system app detection needed (intent-based filtering)
+- [x] No whitelist management required
+- [x] Clean, trust-based approach
+- **Verification**: All returned apps are guaranteed launchable
 
-#### Task 2.3.4: Sorting and Caching Implementation
-- [ ] Implement sortAppsAlphabetically() using case-insensitive sorting
-- [ ] Add caching logic with isCacheValid() method
-- [ ] Implement cache refresh strategy in getFilteredApps()
-- [ ] Add cache invalidation on refreshAppList() calls
-- [ ] Ensure thread safety for cached data access
-- **Verification**: Apps are sorted correctly and caching improves performance
+#### Task 2.3.4: Clean Implementation
+- [x] Inline alphabetical sorting (case-insensitive)
+- [x] No caching at service level (belongs in ViewModel)
+- [x] Stateless function design
+- [x] No unnecessary abstractions or interfaces
+- **Verification**: Simple, efficient, and maintainable code
 
 ---
 
