@@ -29,11 +29,44 @@ Super minimal Android launcher with only HomeView and AllAppsView. Each view sho
 - [ ] Create `HomeAppEntity` Room entity for home screen apps
 - **Verification**: Data classes compile without errors
 
+#### Task 2.1.1: AppInfo Data Class Design
+- [ ] Define core fields: packageName, appName, icon, launchIntent, isSystemApp
+- [ ] Implement data class with proper equals/hashCode
+- [ ] Add extension functions: launch(), openAppInfo(), uninstall()
+- [ ] Implement Comparable interface for alphabetical sorting
+- [ ] Add proper null safety for optional fields
+- **Verification**: AppInfo compiles and supports all required operations
+
+#### Task 2.1.2: HomeAppEntity Room Entity Design
+- [ ] Define entity with composite primary key (packageName + position)
+- [ ] Add fields: packageName, position, addedTimestamp
+- [ ] Configure Room annotations (@Entity, @PrimaryKey)
+- [ ] Ensure position is 0-based integer for ordering
+- **Verification**: Room entity generates without build errors
+
 ### ✅ Task 2.2: Database Setup
 - [ ] Create `HomeAppDao` with CRUD operations
 - [ ] Create `AppDatabase` Room database
 - [ ] Add database singleton pattern
 - **Verification**: Database initializes without crashes
+
+#### Task 2.2.1: HomeAppDao Implementation
+- [ ] Create interface with @Dao annotation
+- [ ] Implement getAllHomeApps() query ordered by position
+- [ ] Implement getHomeApp(packageName) for single app lookup
+- [ ] Implement addHomeApp() with conflict resolution
+- [ ] Implement removeHomeApp() and removeHomeAppByPackage()
+- [ ] Add decrementPositionsAfter() for position management
+- [ ] Add getMaxPosition() and getHomeAppCount() utility queries
+- **Verification**: All DAO methods compile and return correct types
+
+#### Task 2.2.2: AppDatabase Room Setup
+- [ ] Create abstract class extending RoomDatabase
+- [ ] Add @Database annotation with entities and version
+- [ ] Define abstract homeAppDao() method
+- [ ] Implement database singleton with proper synchronization
+- [ ] Add fallbackToDestructiveMigration for development
+- **Verification**: Database builds and initializes without crashes
 
 ### ✅ Task 2.3: App Discovery Service
 - [ ] Create `AppDiscoveryService` to fetch installed apps
@@ -41,6 +74,37 @@ Super minimal Android launcher with only HomeView and AllAppsView. Each view sho
 - [ ] Add sorting by app name (alphabetical)
 - [ ] Filter out system apps appropriately
 - **Verification**: Can retrieve and display list of installed apps
+
+#### Task 2.3.1: AppDiscoveryService Interface Design
+- [ ] Define interface with suspend functions: getAllInstalledApps(), getFilteredApps(), refreshAppList()
+- [ ] Create implementation class with Context and PackageManager dependencies
+- [ ] Add private fields for caching: cachedAppList, lastRefreshTime, cacheValidityDuration
+- [ ] Design coroutine scope for background operations
+- **Verification**: Interface compiles and follows suspend function patterns
+
+#### Task 2.3.2: PackageManager Integration
+- [ ] Implement fetchAppsFromPackageManager() private method
+- [ ] Create createAppInfo() helper to convert PackageInfo to AppInfo
+- [ ] Implement getLaunchIntent() for app launching capability
+- [ ] Add proper error handling for PackageManager exceptions
+- [ ] Handle icon loading with fallback for missing icons
+- **Verification**: Can successfully query PackageManager and create AppInfo objects
+
+#### Task 2.3.3: App Filtering Logic
+- [ ] Implement shouldIncludeApp() filtering logic
+- [ ] Create isSystemApp() detection method
+- [ ] Add isWhitelistedSystemApp() for useful system apps (Calculator, Camera, etc.)
+- [ ] Filter for apps with launch intents and enabled status
+- [ ] Test filtering with various app types (user, system, disabled)
+- **Verification**: Filtering returns appropriate apps and excludes unwanted system apps
+
+#### Task 2.3.4: Sorting and Caching Implementation
+- [ ] Implement sortAppsAlphabetically() using case-insensitive sorting
+- [ ] Add caching logic with isCacheValid() method
+- [ ] Implement cache refresh strategy in getFilteredApps()
+- [ ] Add cache invalidation on refreshAppList() calls
+- [ ] Ensure thread safety for cached data access
+- **Verification**: Apps are sorted correctly and caching improves performance
 
 ---
 
