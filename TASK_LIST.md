@@ -8,16 +8,16 @@ Super minimal Android launcher with only HomeView and AllAppsView. Each view sho
 ## Phase 1: Foundation Setup
 
 ### ✅ Task 1.1: Dependencies Setup
-- [ ] Add Room database dependencies to `gradle/libs.versions.toml`
-- [ ] Add navigation-compose and lifecycle-viewmodel dependencies  
-- [ ] Update `app/build.gradle.kts` with new dependencies
-- [ ] Add kotlin-kapt plugin
+- [x] Add Room database dependencies to `gradle/libs.versions.toml`
+- [x] Add navigation-compose and lifecycle-viewmodel dependencies  
+- [x] Update `app/build.gradle.kts` with new dependencies
+- [x] Add kotlin-kapt plugin
 - **Verification**: Project builds successfully
 
 ### ✅ Task 1.2: Permissions Setup
-- [ ] Add launcher permissions to `AndroidManifest.xml`
-- [ ] Add query permissions for installed packages
-- [ ] Set app as launcher/home app
+- [x] Add launcher permissions to `AndroidManifest.xml`
+- [x] Add query permissions for installed packages
+- [x] Set app as launcher/home app
 - **Verification**: App can be installed and set as default launcher
 
 ---
