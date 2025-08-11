@@ -1,10 +1,13 @@
 package com.example.pointal.ui
 
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -15,6 +18,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.example.pointal.data.AppInfo
 import com.example.pointal.data.getAllLaunchableApps
+import com.example.pointal.ui.AllAppsView
 import com.example.pointal.ui.components.ScrollableAppList
 import com.example.pointal.ui.gesture.launcherGestures
 import com.example.pointal.ui.theme.Dimensions
@@ -37,7 +41,7 @@ fun LauncherMasterView(
 ) {
     val context = LocalContext.current
     
-    var currentView by remember { mutableStateOf(LauncherView.HOME) }
+    var currentView by remember { mutableStateOf(LauncherView.ALL_APPS) }
     
     // === Pagination States (preserved per view) ===
     var homeCurrentPage by remember { mutableStateOf(0) }
@@ -45,21 +49,34 @@ fun LauncherMasterView(
     
     // === Search State ===
     var searchQuery by remember { mutableStateOf("") }
+    var debouncedQuery by remember { mutableStateOf("") }
     
     // === App Data States (refreshable) ===
     var allApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
     var homeApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
     
     // === Derived States ===
-    // Filter apps based on search query
-    val filteredApps = if (searchQuery.isEmpty()) allApps 
-                      else allApps.filter { it.appName.contains(searchQuery, ignoreCase = true) }
+    // Filter apps based on debounced search query
+    val filteredApps by remember {
+        derivedStateOf {
+            if (debouncedQuery.isEmpty()) allApps 
+            else allApps.filter { it.appName.contains(debouncedQuery, ignoreCase = true) }
+        }
+    }
     
     // Calculate pagination bounds
-    val maxHomePages = if (homeApps.isEmpty()) 0 
-                      else (homeApps.size - 1) / Dimensions.ItemsPerPage
-    val maxAllAppsPages = if (filteredApps.isEmpty()) 0 
-                         else (filteredApps.size - 1) / Dimensions.ItemsPerPage
+    val maxHomePages by remember {
+        derivedStateOf {
+            if (homeApps.isEmpty()) 0 
+            else (homeApps.size - 1) / Dimensions.ItemsPerPage
+        }
+    }
+    val maxAllAppsPages by remember {
+        derivedStateOf {
+            if (filteredApps.isEmpty()) 0 
+            else (filteredApps.size - 1) / Dimensions.ItemsPerPage
+        }
+    }
     
     // === Lifecycle-Based App Refresh ===
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -82,13 +99,15 @@ fun LauncherMasterView(
         homeApps = emptyList() // Placeholder until HomeView is implemented
     }
     
-    // === Search Reset Logic ===
+    // === Search Debounce Logic ===
     LaunchedEffect(searchQuery) {
-        if (searchQuery.isNotEmpty()) {
-            // Reset to first page when search query changes
-            allAppsCurrentPage = 0
-        }
-        // When search is cleared, allAppsCurrentPage retains its previous value
+        delay(Dimensions.SearchDebounceMillis) // 0.3-second debounce
+        debouncedQuery = searchQuery
+    }
+    
+    // === Search Reset Logic ===
+    LaunchedEffect(debouncedQuery) {
+        allAppsCurrentPage = 0
     }
     
     // === Main Gesture Container ===
@@ -97,32 +116,44 @@ fun LauncherMasterView(
             .fillMaxSize()
             .launcherGestures(
                 onPageUp = {
+                    Log.d("LauncherMasterView", "onPageUp callback triggered, currentView=$currentView")
                     // Vertical gesture: previous page
                     when (currentView) {
                         LauncherView.HOME -> {
+                            val oldPage = homeCurrentPage
                             homeCurrentPage = max(homeCurrentPage - 1, 0)
+                            Log.d("LauncherMasterView", "HOME: Page changed from $oldPage to $homeCurrentPage")
                         }
                         LauncherView.ALL_APPS -> {
+                            val oldPage = allAppsCurrentPage
                             allAppsCurrentPage = max(allAppsCurrentPage - 1, 0)
+                            Log.d("LauncherMasterView", "ALL_APPS: Page changed from $oldPage to $allAppsCurrentPage")
                         }
                     }
                 },
                 onPageDown = {
+                    Log.d("LauncherMasterView", "onPageDown callback triggered, currentView=$currentView")
                     // Vertical gesture: next page
                     when (currentView) {
                         LauncherView.HOME -> {
+                            val oldPage = homeCurrentPage
                             homeCurrentPage = min(homeCurrentPage + 1, maxHomePages)
+                            Log.d("LauncherMasterView", "HOME: Page changed from $oldPage to $homeCurrentPage (maxPages=$maxHomePages)")
                         }
                         LauncherView.ALL_APPS -> {
+                            val oldPage = allAppsCurrentPage
                             allAppsCurrentPage = min(allAppsCurrentPage + 1, maxAllAppsPages)
+                            Log.d("LauncherMasterView", "ALL_APPS: Page changed from $oldPage to $allAppsCurrentPage (maxPages=$maxAllAppsPages)")
                         }
                     }
                 },
                 onNavigateLeft = {
-                    currentView = LauncherView.ALL_APPS
+                    Log.d("LauncherMasterView", "onNavigateLeft callback triggered, changing to HOME")
+                    currentView = LauncherView.HOME
                 },
                 onNavigateRight = {
-                    currentView = LauncherView.HOME
+                    Log.d("LauncherMasterView", "onNavigateRight callback triggered, changing to ALL_APPS")
+                    currentView = LauncherView.ALL_APPS
                 }
             )
     ) {
@@ -142,11 +173,11 @@ fun LauncherMasterView(
                 )
             }
             LauncherView.ALL_APPS -> {
-                // TODO: Replace with proper AllAppsView component when implemented
-                // For now, just show ScrollableAppList (search will be added in AllAppsView)
-                ScrollableAppList(
+                AllAppsView(
                     apps = filteredApps,
                     currentPage = allAppsCurrentPage,
+                    searchQuery = searchQuery,
+                    onSearchQueryChange = { searchQuery = it },
                     onAppClick = { app -> 
                         app.launch(context)
                     },

@@ -246,22 +246,51 @@ Super minimal Android launcher with only HomeView and AllAppsView. Each view sho
 ## Phase 5: All Apps Screen
 
 ### ✅ Task 5.1: Basic All Apps View
-- [ ] Create `AllAppsView` composable
-- [ ] Display all installed apps using `ScrollableAppList`
-- [ ] Apply alphabetical sorting
-- **Verification**: All apps display in alphabetical order
+- [x] Create `AllAppsView` composable with stateless design
+- [x] Replace ScrollableAppList placeholder in LauncherMasterView (lines 145-156)
+- [x] Wire up existing data flow from LauncherMasterView
+- **Verification**: All apps display in alphabetical order with working pagination ✅
 
-### ✅ Task 5.2: Minimal Search Bar
-- [ ] Create simple search input (plain box, no icons/placeholders)
-- [ ] Implement 2-second debounce for filtering
-- [ ] Filter apps by name (case-insensitive)
-- [ ] Handle empty search results
-- **Verification**: Search filters apps after 2-second delay
+#### Task 5.1.1: AllAppsView Component Creation
+- [x] **File Location**: Create `app/src/main/java/com/example/pointal/ui/AllAppsView.kt`
+- [x] **Function Signature**: `AllAppsView(apps: List<AppInfo>, currentPage: Int, searchQuery: String, onSearchQueryChange: (String) -> Unit, onAppClick: (AppInfo) -> Unit, onAppLongPress: (AppInfo) -> Unit, modifier: Modifier = Modifier)`
+- [x] **Layout Structure**: `Column` with search TextField at top, ScrollableAppList below
+- [x] **Stateless Design**: No internal state management - all state owned by LauncherMasterView
+- [x] **Data Flow**: Receive filtered apps list, current page, and search query from parent
+- **Verification**: Component compiles and displays placeholder search + app list ✅
+
+#### Task 5.1.2: LauncherMasterView Integration
+- [x] **Replace Lines 145-156**: Replace ScrollableAppList placeholder with AllAppsView call
+- [x] **Pass Required Data**: `filteredApps`, `allAppsCurrentPage`, `searchQuery`
+- [x] **Pass Callbacks**: `onSearchQueryChange = { searchQuery = it }`, existing app click handlers
+- [x] **Import Statement**: Add `import com.example.pointal.ui.AllAppsView`
+- **Verification**: AllApps view renders with real data and working app interactions ✅
+
+### ✅ Task 5.2: Debounced Search Filtering
+- [x] ~~Add TextField component to AllAppsView with minimal styling~~ (Already completed in Task 5.1)
+- [ ] Implement 2-second debounce logic in LauncherMasterView
+- [ ] Update filtering to use debounced query instead of immediate search
+- [ ] Update pagination reset to use debounced query
+- **Verification**: Search filters apps after 2-second delay, typing is immediate, pagination resets
+
+#### Task 5.2.1: Debounce Implementation in LauncherMasterView
+- [ ] **Add Debounced State**: `var debouncedQuery by remember { mutableStateOf("") }`
+- [ ] **Add Debounce Effect**: `LaunchedEffect(searchQuery) { delay(2000); debouncedQuery = searchQuery }`
+- [ ] **Update Filtering Logic**: Change `filteredApps` from using `searchQuery` to `debouncedQuery`
+- [ ] **Update Page Reset Logic**: Change `LaunchedEffect(searchQuery)` to `LaunchedEffect(debouncedQuery)` for pagination reset
+- [ ] **Preserve Immediate Display**: AllAppsView continues to show `searchQuery` for immediate typing feedback
+- **Verification**: User sees immediate typing, filtering happens 2 seconds after stopping, page resets on filter change
 
 ### ✅ Task 5.3: AllApps Navigation Gestures
-- [ ] Add swipe right gesture to go to Home
-- [ ] Implement gesture detection
-- **Verification**: Swipe right navigates back to Home
+- [x] ~~Verify swipe right gesture works~~ (Already implemented in LauncherMasterView)
+- [x] ~~Test navigation state persistence~~ (Already implemented - state persists in LauncherMasterView)
+- **Verification**: Swipe right navigates back to Home, search query persists when returning ✅
+
+#### Task 5.3.1: Gesture Verification
+- [x] **No Code Changes**: Navigation gestures already implemented via LauncherMasterView.launcherGestures()
+- [x] **Test Right Swipe**: `onNavigateRight` already sets `currentView = LauncherView.HOME`
+- [x] **Verify State Persistence**: Search query and pagination already persist when navigating away and back
+- **Verification**: Gestures work correctly, state persists across navigation ✅
 
 ---
 

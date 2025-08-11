@@ -16,5 +16,11 @@ object Dimensions {
     val AppTextSize = 16.sp
     
     // ScrollableAppList Component
-    const val ItemsPerPage = 6
+    const val ItemsPerPage = 3
+    
+    // Gesture Thresholds
+    val GestureThreshold = 50.dp
+    
+    // Search Debounce
+    const val SearchDebounceMillis = 300L // 0.3 seconds
 }
