@@ -106,25 +106,117 @@ Super minimal Android launcher with only HomeView and AllAppsView. Each view sho
 ---
 
 ## Phase 3: Core Components
+> **Design Style**: Neo-brutalist aesthetic - sharp corners, pure black/white contrast, geometric precision
 
 ### ✅ Task 3.1: Basic App Item Component
-- [ ] Create `AppItem` composable with icon and name
-- [ ] Use minimal styling (no Material UI, plain text)
-- [ ] Icon on left, name on right layout
-- **Verification**: Single app displays correctly
+- [x] Create `AppItem` composable with icon and name
+- [x] Use minimal styling (no Material UI, plain text)
+- [x] Icon on left, name on right layout
+- **Verification**: Single app displays correctly ✅
+
+#### Task 3.1.1: Technical Specification
+- [x] **Constants File**: Create `app/src/main/java/com/example/pointal/ui/theme/Dimensions.kt` with design constants
+- [x] **File Location**: Create `app/src/main/java/com/example/pointal/ui/components/AppItem.kt`
+- [x] **Function Signature**: `AppItem(appInfo: AppInfo, onClick: () -> Unit, onLongPress: () -> Unit, modifier: Modifier = Modifier)`
+- [x] **Layout**: Horizontal `Row` with `Modifier.fillMaxWidth()` and `Modifier.height(AppItemHeight)`
+- [x] **Icon Specs**: `AppIconSize` x `AppIconSize`, convert `Drawable` to `ImageBitmap`, fallback to white space if null (e-ink optimized)
+- [x] **Text Specs**: `fontSize = AppTextSize`, `color = Color.Black`, `maxLines = 1`, `overflow = TextOverflow.Ellipsis`
+- [x] **Spacing**: `AppItemPadding` all sides, `IconTextGap` between icon and text
+- [x] **Click Handling**: Apply `Modifier.combinedClickable { onClick = onClick, onLongClick = onLongPress }` to entire row
+- [x] **Colors**: Pure `Color.White` background, `Color.Black` text, no borders
+- **Verification**: Component compiles, displays sample data correctly, responds to clicks and long-press ✅
+
+#### Task 3.1.2: Design Constants Definition
+- [x] **Dimensions.kt**: Define `AppItemHeight = 56.dp`, `AppIconSize = 32.dp`, `AppItemPadding = 16.dp`, `IconTextGap = 12.dp`, `AppTextSize = 16.sp`, `ItemsPerPage = 6`
+- [x] **Colors**: Use existing `Color.Black` and `Color.White` from Compose
+- [x] **Import Pattern**: `import com.example.pointal.ui.theme.Dimensions.*` in AppItem.kt
+- **Verification**: All constants are accessible and compile without errors ✅
 
 ### ✅ Task 3.2: Custom Scrolling Logic
-- [ ] Create `ScrollableAppList` component
-- [ ] Implement 6-items-at-a-time display logic
-- [ ] Add swipe up/down for pagination (no scroll animation)
-- [ ] Handle edge cases (less than 6 items, end of list)
-- **Verification**: Can navigate through app list 6 items at a time
+- [x] Create `ScrollableAppList` component
+- [x] Implement items-per-page display logic using `Dimensions.ItemsPerPage` constant
+- [x] Stateless component design - parent handles pagination state
+- [x] Handle edge cases (empty list, partial pages) via natural forEach behavior
+- **Verification**: Can navigate through app list via parent-controlled pagination ✅
 
-### ✅ Task 3.3: App Launch Functionality
-- [ ] Implement app launching on tap
-- [ ] Add error handling for failed launches
-- [ ] Add intent resolution
-- **Verification**: Tapping an app launches it successfully
+#### Task 3.2.1: Technical Specification
+- [x] **File Location**: Create `app/src/main/java/com/example/pointal/ui/components/ScrollableAppList.kt`
+- [x] **Function Signature**: `ScrollableAppList(apps: List<AppInfo>, currentPage: Int, onAppClick: (AppInfo) -> Unit, onAppLongPress: (AppInfo) -> Unit, modifier: Modifier = Modifier)` (removed itemsPerPage param - now uses constant)
+- [x] **Layout**: `Column` displaying current page's apps using `AppItem` components
+- [x] **Pagination Logic**: Calculate slice `apps.drop(currentPage * Dimensions.ItemsPerPage).take(Dimensions.ItemsPerPage)`
+- [x] **No Gesture Handling**: Parent container manages all swipe detection and currentPage state
+- [x] **Edge Cases**: Empty lists render as empty Column (clean minimal approach)
+- **Verification**: Component displays correct app slice, forwards click events properly ✅
+
+#### Task 3.2.2: Gesture Architecture Design
+- [x] **Parent Responsibility**: Navigation container handles all gesture detection
+- [x] **Vertical-First Priority**: If `abs(offset.y) > 100.dp` → page up/down, else if `abs(offset.x) > 100.dp` → navigate home/allApps
+- [x] **State Management**: Parent manages `currentPage` state and passes to ScrollableAppList
+- [x] **No Gesture Conflicts**: Sequential priority system prevents simultaneous triggers
+- [x] **Business Logic**: Parent must handle bounds checking and page reset on search changes
+- **Verification**: Clear separation of concerns, no gesture interference ✅
+
+~~### Task 3.3: App Launch Functionality~~
+**REMOVED**: App launch functionality already exists in `AppInfo.launch()` method. Parent containers (HomeView/AllAppsView) will wire this up via `onAppClick = { app -> app.launch(context) }` callback.
+
+### ✅ Task 3.4: LauncherMasterView & Gesture System
+- [x] Create master container for entire launcher navigation
+- [x] Implement custom gesture modifier for clean gesture handling
+- [x] Manage all launcher state in single component
+- [x] Add lifecycle-based app refresh system
+- **Verification**: Complete navigation system with gesture control and state persistence ✅
+
+#### Task 3.4.1: Custom Gesture Modifier
+- [x] **File Location**: Create `app/src/main/java/com/example/pointal/ui/gesture/LauncherGestures.kt`
+- [x] **Extension Function**: `fun Modifier.launcherGestures(onPageUp: () -> Unit, onPageDown: () -> Unit, onNavigateLeft: () -> Unit, onNavigateRight: () -> Unit): Modifier`
+- [x] **Gesture Logic**: Vertical-first priority - if `abs(dragAmount.y) > 100.dp.toPx()` handle pagination, else if `abs(dragAmount.x) > 100.dp.toPx()` handle navigation
+- [x] **Implementation**: Use `this.pointerInput(Unit) { detectDragGestures { _, dragAmount -> } }` with gesture priority logic
+- [x] **Direction Mapping**: `dragAmount.y > 0` = page down, `dragAmount.y < 0` = page up, `dragAmount.x > 0` = navigate left (Home→AllApps), `dragAmount.x < 0` = navigate right (AllApps→Home)
+- **Verification**: Gesture modifier compiles and can be chained with other modifiers ✅
+
+#### Task 3.4.2: LauncherView Enum
+- [x] **File Location**: Create `app/src/main/java/com/example/pointal/ui/LauncherView.kt`
+- [x] **Enum Definition**: `enum class LauncherView { HOME, ALL_APPS }`
+- [x] **Usage**: Represents current active view in LauncherMasterView
+- **Verification**: Enum compiles and can be used in state management ✅
+
+#### Task 3.4.3: LauncherMasterView Implementation
+- [x] **File Location**: Create `app/src/main/java/com/example/pointal/ui/LauncherMasterView.kt`
+- [x] **Function Signature**: `LauncherMasterView(modifier: Modifier = Modifier)`
+- [x] **State Management**: 4 core states - `currentView: LauncherView`, `homeCurrentPage: Int`, `allAppsCurrentPage: Int`, `searchQuery: String`
+- [x] **App Data States**: `allApps: List<AppInfo>`, `homeApps: List<AppInfo>` (both mutable and refreshable)
+- [x] **Derived States**: `filteredApps` (search filtering), `maxHomePages` and `maxAllAppsPages` (pagination bounds)
+- [x] **Lifecycle Integration**: Use `androidx.lifecycle.compose.LocalLifecycleOwner` and `DefaultLifecycleObserver` to refresh app lists on `onResume()`
+- [x] **Initial Load**: `LaunchedEffect(refreshTrigger)` to load app lists on first composition and lifecycle refresh
+- [x] **Search Reset Logic**: `LaunchedEffect(searchQuery)` to reset `allAppsCurrentPage = 0` when search query changes
+- **Verification**: All state management works correctly with proper bounds checking ✅
+
+#### Task 3.4.4: Gesture Integration & Business Logic
+- [x] **Modifier Usage**: Apply `.launcherGestures()` to main Box with proper callback implementations
+- [x] **Page Up Logic**: Decrement current page with `max(currentPage - 1, 0)` bounds checking
+- [x] **Page Down Logic**: Increment current page with `min(currentPage + 1, maxPages)` bounds checking
+- [x] **Navigation Logic**: Toggle between `LauncherView.HOME` and `LauncherView.ALL_APPS`
+- [x] **Context-Aware Pagination**: Apply pagination to correct view based on `currentView` state
+- [x] **Bounds Calculation**: `maxPages = if (apps.isEmpty()) 0 else (apps.size - 1) / Dimensions.ItemsPerPage`
+- **Verification**: Gestures work correctly with proper bounds enforcement and no invalid states ✅
+
+#### Task 3.4.5: View Rendering & Integration
+- [x] **Layout Structure**: Main Box with `.fillMaxSize()` and gesture modifier containing `when(currentView)` logic
+- [x] **HomeView Integration**: Pass `homeApps`, `homeCurrentPage`, and app interaction callbacks (placeholder with ScrollableAppList)
+- [x] **AllAppsView Integration**: Pass `filteredApps`, `allAppsCurrentPage`, and app interaction callbacks (placeholder with ScrollableAppList)
+- [x] **App Launch Handler**: Implement `onAppClick = { app -> app.launch(context) }` for both views
+- [x] **Context Menu Handlers**: Implement `onAppLongPress` callbacks (placeholder TODOs for future context menus)
+- [x] **Context Access**: Use `LocalContext.current` for app launching
+- **Verification**: Both views render correctly with proper data flow and interaction handling ✅
+
+#### Task 3.4.6: Required Dependencies & Imports
+- [x] **Lifecycle**: `import androidx.lifecycle.DefaultLifecycleObserver`, `import androidx.lifecycle.compose.LocalLifecycleOwner`
+- [x] **Gesture Detection**: `import androidx.compose.foundation.gestures.detectDragGestures`, `import androidx.compose.ui.input.pointer.pointerInput`
+- [x] **Context**: `import androidx.compose.ui.platform.LocalContext`
+- [x] **Remember**: `import androidx.compose.runtime.remember`, `import androidx.compose.runtime.mutableStateOf`
+- [x] **LaunchedEffect**: `import androidx.compose.runtime.LaunchedEffect`
+- [x] **Custom Components**: Import `ScrollableAppList`, `AppInfo`, `Dimensions`
+- **Verification**: All imports resolve correctly and project compiles ✅
 
 ---
 
