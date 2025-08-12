@@ -268,18 +268,18 @@ Super minimal Android launcher with only HomeView and AllAppsView. Each view sho
 
 ### ✅ Task 5.2: Debounced Search Filtering
 - [x] ~~Add TextField component to AllAppsView with minimal styling~~ (Already completed in Task 5.1)
-- [ ] Implement 2-second debounce logic in LauncherMasterView
-- [ ] Update filtering to use debounced query instead of immediate search
-- [ ] Update pagination reset to use debounced query
-- **Verification**: Search filters apps after 2-second delay, typing is immediate, pagination resets
+- [x] Implement 0.3-second debounce logic in LauncherMasterView
+- [x] Update filtering to use debounced query instead of immediate search
+- [x] Update pagination reset to use debounced query
+- **Verification**: Search filters apps after 0.3-second delay, typing is immediate, pagination resets ✅
 
 #### Task 5.2.1: Debounce Implementation in LauncherMasterView
-- [ ] **Add Debounced State**: `var debouncedQuery by remember { mutableStateOf("") }`
-- [ ] **Add Debounce Effect**: `LaunchedEffect(searchQuery) { delay(2000); debouncedQuery = searchQuery }`
-- [ ] **Update Filtering Logic**: Change `filteredApps` from using `searchQuery` to `debouncedQuery`
-- [ ] **Update Page Reset Logic**: Change `LaunchedEffect(searchQuery)` to `LaunchedEffect(debouncedQuery)` for pagination reset
-- [ ] **Preserve Immediate Display**: AllAppsView continues to show `searchQuery` for immediate typing feedback
-- **Verification**: User sees immediate typing, filtering happens 2 seconds after stopping, page resets on filter change
+- [x] **Add Debounced State**: `var debouncedQuery by remember { mutableStateOf("") }`
+- [x] **Add Debounce Effect**: `LaunchedEffect(searchQuery) { delay(Dimensions.SearchDebounceMillis); debouncedQuery = searchQuery }`
+- [x] **Update Filtering Logic**: Change `filteredApps` from using `searchQuery` to `debouncedQuery`
+- [x] **Update Page Reset Logic**: Change `LaunchedEffect(searchQuery)` to `LaunchedEffect(debouncedQuery)` for pagination reset
+- [x] **Preserve Immediate Display**: AllAppsView continues to show `searchQuery` for immediate typing feedback
+- **Verification**: User sees immediate typing, filtering happens 0.3 seconds after stopping, page resets on filter change ✅
 
 ### ✅ Task 5.3: AllApps Navigation Gestures
 - [x] ~~Verify swipe right gesture works~~ (Already implemented in LauncherMasterView)
