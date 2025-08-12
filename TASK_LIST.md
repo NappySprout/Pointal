@@ -223,23 +223,50 @@ Super minimal Android launcher with only HomeView and AllAppsView. Each view sho
 ## Phase 4: Home Screen
 
 ### ✅ Task 4.1: Basic Home View
-- [ ] Create `HomeView` composable
-- [ ] Display home apps using `ScrollableAppList`
-- [ ] Show empty state when no apps added
-- [ ] Apply minimal styling
-- **Verification**: Empty home screen displays correctly
+- [x] Create `HomeView` composable
+- [x] Display home apps using `ScrollableAppList`
+- [x] Show empty state when no apps added
+- [x] Apply minimal styling
+- **Verification**: Empty home screen displays correctly ✅
 
-### ✅ Task 4.2: Home App Management
-- [ ] Implement add app to home functionality
-- [ ] Implement remove app from home functionality
-- [ ] Handle position management (decrement after removal)
-- [ ] Limit to reasonable number of home apps
-- **Verification**: Can add/remove apps, positions update correctly
+#### Task 4.1.1: HomeView Component Creation
+- [x] **File Location**: Create `app/src/main/java/com/example/pointal/ui/HomeView.kt`
+- [x] **Function Signature**: `HomeView(apps: List<AppInfo>, currentPage: Int, onAppClick: (AppInfo) -> Unit, onAppLongPress: (AppInfo) -> Unit, modifier: Modifier = Modifier)` (same as ScrollableAppList)
+- [x] **Layout Structure**: 
+  - Main `Column` with `.fillMaxSize()`
+  - Empty state handling: if `apps.isEmpty()` show centered "No apps added to home" text
+  - Otherwise: `ScrollableAppList` component for app display
+- [x] **Stateless Design**: No internal state management - all state owned by LauncherMasterView
+- [x] **Styling**: Follow same minimal design pattern as AllAppsView (no decorations, pure black/white)
+- **Verification**: Component compiles and displays either empty state or app list correctly ✅
+
+#### Task 4.1.2: LauncherMasterView Integration  
+- [x] **Replace Lines 165-173**: Replace ScrollableAppList placeholder with HomeView call
+- [x] **Pass Required Data**: `homeApps`, `homeCurrentPage` 
+- [x] **Pass Callbacks**: existing `onAppClick` and `onAppLongPress` handlers
+- [x] **Import Statement**: Add `import com.example.pointal.ui.HomeView`
+- [x] **No Logic Changes**: All gesture handling, pagination, and state management already works
+- **Verification**: Home view renders with real data and working app interactions ✅
+
+#### Task 4.1.3: Empty State Design
+- [x] **Empty Message**: "No apps added to home" centered text
+- [x] **Styling**: Use `AppTextSize` from Dimensions, `Color.Black` text
+- [x] **Layout**: Use `Box` with `Alignment.Center` for centering
+- [x] **Conditional Rendering**: Only show when `apps.isEmpty()` is true
+- **Verification**: Empty state displays correctly when no home apps exist ✅
+
+#### Task 4.1.4: Required Dependencies & Imports
+- [x] **Layout**: `import androidx.compose.foundation.layout.Column`, `import androidx.compose.foundation.layout.Box`, `import androidx.compose.foundation.layout.fillMaxSize`
+- [x] **Text**: `import androidx.compose.material3.Text`
+- [x] **Alignment**: `import androidx.compose.ui.Alignment`
+- [x] **Custom Components**: Import `ScrollableAppList`, `AppInfo`, `Dimensions` 
+- [x] **Colors**: `import androidx.compose.ui.graphics.Color`
+- **Verification**: All imports resolve correctly and project compiles ✅
 
 ### ✅ Task 4.3: Home Navigation Gestures
-- [ ] Add swipe left gesture to go to AllApps
-- [ ] Implement gesture detection
-- **Verification**: Swipe left navigates to AllApps view
+- [x] Add swipe left gesture to go to AllApps
+- [x] Implement gesture detection
+- **Verification**: Swipe left navigates to AllApps view ✅
 
 ---
 

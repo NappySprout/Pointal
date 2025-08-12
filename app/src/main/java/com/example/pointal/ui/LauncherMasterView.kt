@@ -19,6 +19,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.example.pointal.data.AppInfo
 import com.example.pointal.data.getAllLaunchableApps
 import com.example.pointal.ui.AllAppsView
+import com.example.pointal.ui.HomeView
 import com.example.pointal.ui.components.ScrollableAppList
 import com.example.pointal.ui.gesture.launcherGestures
 import com.example.pointal.ui.theme.Dimensions
@@ -160,8 +161,7 @@ fun LauncherMasterView(
         // === View Rendering ===
         when (currentView) {
             LauncherView.HOME -> {
-                // TODO: Replace with proper HomeView component when implemented
-                ScrollableAppList(
+                HomeView(
                     apps = homeApps,
                     currentPage = homeCurrentPage,
                     onAppClick = { app -> 
