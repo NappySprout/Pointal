@@ -3,12 +3,14 @@ package com.example.pointal.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.pointal.data.AppInfo
 import com.example.pointal.ui.components.ScrollableAppList
@@ -24,6 +26,7 @@ import com.example.pointal.ui.theme.Dimensions
 fun AllAppsView(
     apps: List<AppInfo>,
     currentPage: Int,
+    maxPages: Int,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onAppClick: (AppInfo) -> Unit,
@@ -55,8 +58,22 @@ fun AllAppsView(
             apps = apps,
             currentPage = currentPage,
             onAppClick = onAppClick,
-            onAppLongPress = onAppLongPress
+            onAppLongPress = onAppLongPress,
+            modifier = Modifier.weight(1f)
         )
+        
+        // Pagination indicator - only show if more than 1 page
+        if (maxPages > 0) {
+            Text(
+                text = "${currentPage + 1} / ${maxPages + 1}",
+                fontSize = Dimensions.PaginationTextSize,
+                color = Color.Black,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Dimensions.PaginationPadding)
+            )
+        }
     }
 }
 
@@ -76,6 +93,7 @@ fun AllAppsViewPreview() {
     AllAppsView(
         apps = sampleApps,
         currentPage = 0,
+        maxPages = 2,
         searchQuery = "",
         onSearchQueryChange = { /* Preview - no action */ },
         onAppClick = { /* Preview - no action */ },
@@ -95,6 +113,7 @@ fun AllAppsViewWithSearchPreview() {
     AllAppsView(
         apps = sampleApps,
         currentPage = 0,
+        maxPages = 1,
         searchQuery = "calc",
         onSearchQueryChange = { /* Preview - no action */ },
         onAppClick = { /* Preview - no action */ },

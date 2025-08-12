@@ -181,6 +181,7 @@ fun LauncherMasterView(
                 HomeView(
                     apps = homeApps,
                     currentPage = homeCurrentPage,
+                    maxPages = maxHomePages,
                     onAppClick = { app -> 
                         app.launch(context)
                     },
@@ -193,6 +194,7 @@ fun LauncherMasterView(
                 AllAppsView(
                     apps = filteredApps,
                     currentPage = allAppsCurrentPage,
+                    maxPages = maxAllAppsPages,
                     searchQuery = searchQuery,
                     onSearchQueryChange = { searchQuery = it },
                     onAppClick = { app -> 

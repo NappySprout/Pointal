@@ -27,4 +27,8 @@ object Dimensions {
     // Context Menu
     val ContextMenuOptionHeight = 56.dp
     val ContextMenuPadding = 16.dp
+    
+    // Pagination Indicator
+    val PaginationTextSize = 14.sp
+    val PaginationPadding = 8.dp
 }
