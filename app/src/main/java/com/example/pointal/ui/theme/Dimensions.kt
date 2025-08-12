@@ -23,4 +23,8 @@ object Dimensions {
     
     // Search Debounce
     const val SearchDebounceMillis = 300L // 0.3 seconds
+    
+    // Context Menu
+    val ContextMenuOptionHeight = 56.dp
+    val ContextMenuPadding = 16.dp
 }

@@ -323,11 +323,65 @@ Super minimal Android launcher with only HomeView and AllAppsView. Each view sho
 
 ## Phase 6: Context Menus
 
-### ✅ Task 6.1: Long Press Detection
-- [ ] Implement long-press gesture detection
-- [ ] Create reusable context menu component
-- [ ] Add simple popup/dialog for options
-- **Verification**: Long press is detected and shows placeholder menu
+### ✅ Task 6.1: Long Press Detection & Context Menu UI
+- [x] Implement long-press gesture detection
+- [x] Create reusable context menu component
+- [x] Add bottom sheet UI with neo-brutalist styling
+- [x] Implement gesture exclusion when menu is open
+- [x] Add placeholder menu actions (dismiss only)
+- **Verification**: Long press shows context menu with correct options, no business logic yet ✅
+
+#### Task 6.1.1: AppContextMenu Component Creation
+- [x] **File Location**: Create `app/src/main/java/com/example/pointal/ui/components/AppContextMenu.kt`
+- [x] **Function Signature**: `AppContextMenu(app: AppInfo, actions: List<String>, onAction: (String) -> Unit, modifier: Modifier = Modifier)`
+- [x] **Layout Structure**: Bottom sheet that renders list of action buttons dynamically
+- [x] **Content Logic**: Display app name at top, then iterate through `actions` list to create buttons
+- [x] **Styling**: Pure black background, white text, sharp edges, no animations (e-ink optimized)
+- [x] **Action Handling**: Call `onAction(actionString)` when any button is clicked - parent handles all business logic
+- [x] **No State Management**: Component is purely stateless - parent controls when to render it
+- **Verification**: Component renders correctly with any list of action strings ✅
+
+#### Task 6.1.2: Remove AppContextMenuType Enum (No Longer Needed)
+- [x] **Simplified Design**: No enum needed - parent passes dynamic action list instead
+- [x] **Maximum Flexibility**: Different contexts can have completely different actions without component changes
+- **Verification**: Component works with any combination of action strings ✅
+
+#### Task 6.1.3: Context Menu State in LauncherMasterView
+- [x] **Add State Variables**: `contextMenuVisible: Boolean`, `contextMenuApp: AppInfo?`
+- [x] **State Management Functions**: `showContextMenu(app: AppInfo)`, `hideContextMenu()`
+- [x] **State Initialization**: All context menu state starts as hidden/null
+- [x] **Action Lists**: Define action lists for different contexts (home vs allApps) in parent
+- **Verification**: State variables compile and can be updated correctly ✅
+
+#### Task 6.1.4: Gesture Exclusion Logic  
+- [x] **Modify LauncherMasterView**: Add conditional gesture modifier based on `contextMenuVisible`
+- [x] **Gesture Disabling**: `if (!contextMenuVisible) Modifier.launcherGestures(...) else Modifier`
+- [x] **Integration**: Ensure parent gestures are completely disabled when context menu is open
+- [x] **Touch Isolation**: Context menu interactions don't trigger navigation gestures
+- **Verification**: Parent gestures don't interfere when context menu is visible ✅
+
+#### Task 6.1.5: Long Press Handler Integration
+- [x] **Update onAppLongPress Callbacks**: Wire up long press detection in both HomeView and AllAppsView
+- [x] **Universal Long Press**: `onAppLongPress = { app -> showContextMenu(app) }` for both views
+- [x] **Context Menu Rendering**: Add conditional AppContextMenu rendering to LauncherMasterView layout
+- [x] **Dynamic Action Lists**: Parent determines action list based on current view (home vs allApps)
+- [x] **Tap Outside Dismissal**: Wrap context menu in clickable Box to handle dismissal
+- **Verification**: Long press shows correct context menu for each view with appropriate actions ✅
+
+#### Task 6.1.6: Dismiss Behavior Implementation (Parent Controlled)
+- [x] **Tap Outside Detection**: Parent wraps context menu in clickable Box to handle dismissal
+- [x] **Action-Based Dismissal**: Parent calls `hideContextMenu()` after handling any action
+- [x] **Cancel Action**: Include "Cancel" in action list - parent ignores this action but still dismisses
+- [x] **No Component Dismissal Logic**: Component never handles dismissal - purely parent responsibility
+- **Verification**: All dismiss methods work correctly and are controlled by parent ✅
+
+#### Task 6.1.7: Styling & Design Constants
+- [x] **Add to Dimensions.kt**: `ContextMenuOptionHeight = 56.dp`, `ContextMenuPadding = 16.dp`
+- [x] **Neo-Brutalist Design**: Pure white background, black text, sharp rectangular edges
+- [x] **E-ink Optimization**: No dimming, minimal pixel changes, high contrast only
+- [x] **Button Styling**: Full-width buttons with white divider lines between options
+- [x] **App Context Display**: Show app name at top of menu for clarity
+- **Verification**: Context menu matches neo-brutalist aesthetic and is e-ink optimized ✅
 
 ### ✅ Task 6.2: Home Context Menu
 - [ ] Add "App Info" and "Remove from Home" options

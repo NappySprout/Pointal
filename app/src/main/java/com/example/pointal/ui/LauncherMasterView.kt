@@ -1,6 +1,8 @@
 package com.example.pointal.ui
 
 import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -20,6 +22,7 @@ import com.example.pointal.data.AppInfo
 import com.example.pointal.data.getAllLaunchableApps
 import com.example.pointal.ui.AllAppsView
 import com.example.pointal.ui.HomeView
+import com.example.pointal.ui.components.AppContextMenu
 import com.example.pointal.ui.components.ScrollableAppList
 import com.example.pointal.ui.gesture.launcherGestures
 import com.example.pointal.ui.theme.Dimensions
@@ -55,6 +58,10 @@ fun LauncherMasterView(
     // === App Data States (refreshable) ===
     var allApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
     var homeApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
+    
+    // === Context Menu State ===
+    var contextMenuVisible by remember { mutableStateOf(false) }
+    var contextMenuApp by remember { mutableStateOf<AppInfo?>(null) }
     
     // === Derived States ===
     // Filter apps based on debounced search query
@@ -111,11 +118,25 @@ fun LauncherMasterView(
         allAppsCurrentPage = 0
     }
     
+    // === Context Menu Helper Functions ===
+    fun showContextMenu(app: AppInfo) {
+        contextMenuApp = app
+        contextMenuVisible = true
+    }
+    
+    fun hideContextMenu() {
+        contextMenuVisible = false
+        contextMenuApp = null
+    }
+    
     // === Main Gesture Container ===
     Box(
         modifier = modifier
             .fillMaxSize()
-            .launcherGestures(
+            .background(androidx.compose.ui.graphics.Color.White)
+            .then(
+                if (!contextMenuVisible) {
+                    Modifier.launcherGestures(
                 onPageUp = {
                     Log.d("LauncherMasterView", "onPageUp callback triggered, currentView=$currentView")
                     // Vertical gesture: previous page
@@ -156,6 +177,9 @@ fun LauncherMasterView(
                     Log.d("LauncherMasterView", "onNavigateRight callback triggered, changing to ALL_APPS")
                     currentView = LauncherView.ALL_APPS
                 }
+                ) } else {
+                    Modifier
+                }
             )
     ) {
         // === View Rendering ===
@@ -168,7 +192,7 @@ fun LauncherMasterView(
                         app.launch(context)
                     },
                     onAppLongPress = { app ->
-                        // TODO: Show home context menu (App Info, Remove from Home)
+                        showContextMenu(app)
                     }
                 )
             }
@@ -182,9 +206,52 @@ fun LauncherMasterView(
                         app.launch(context)
                     },
                     onAppLongPress = { app ->
-                        // TODO: Show all apps context menu (App Info, Delete, Add to Home)
+                        showContextMenu(app)
                     }
                 )
+            }
+        }
+        
+        // === Context Menu Overlay ===
+        if (contextMenuVisible && contextMenuApp != null) {
+            // Background overlay to handle tap-outside dismissal
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable { hideContextMenu() }
+            ) {
+                // Context menu positioned at bottom
+                Box(
+                    modifier = Modifier
+                        .align(androidx.compose.ui.Alignment.BottomCenter)
+                        .clickable { /* Prevent dismissal when clicking menu itself */ }
+                ) {
+                    AppContextMenu(
+                        app = contextMenuApp!!,
+                        actions = when (currentView) {
+                            LauncherView.HOME -> listOf("App Info", "Remove from Home")
+                            LauncherView.ALL_APPS -> listOf("App Info", "Add to Home", "Uninstall")
+                        },
+                        onAction = { action ->
+                            when (action) {
+                                "App Info" -> {
+                                    contextMenuApp?.openAppInfo(context)
+                                }
+                                "Remove from Home" -> {
+                                    // TODO: Implement remove from home logic
+                                }
+                                "Add to Home" -> {
+                                    // TODO: Implement add to home logic
+                                }
+                                "Uninstall" -> {
+                                    contextMenuApp?.uninstall(context)
+                                }
+                            }
+                            hideContextMenu()
+                        }
+                    )
+                }
             }
         }
     }
