@@ -1,6 +1,5 @@
 package com.example.pointal.ui.gesture
 
-import android.util.Log
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -25,14 +24,11 @@ fun Modifier.launcherGestures(
     
     detectDragGestures(
         onDragStart = {
-            Log.d("LauncherGestures", "Drag started - resetting accumulation")
             totalDragX = 0f
             totalDragY = 0f
             gestureTriggered = false
         },
-        onDragEnd = {
-            Log.d("LauncherGestures", "Drag ended - totalX=$totalDragX, totalY=$totalDragY, triggered=$gestureTriggered")
-        }
+        onDragEnd = { }
     ) { _, dragAmount ->
         if (!gestureTriggered) {
             // Accumulate total drag distance
@@ -40,28 +36,23 @@ fun Modifier.launcherGestures(
             totalDragY += dragAmount.y
             
             val threshold = Dimensions.GestureThreshold.toPx()
-            Log.d("LauncherGestures", "Accumulating: totalX=$totalDragX, totalY=$totalDragY, threshold=$threshold")
             
             when {
                 // Vertical-first priority: pagination within current view
                 abs(totalDragY) > threshold -> {
                     gestureTriggered = true
                     if (totalDragY > 0) {
-                        Log.d("LauncherGestures", "VERTICAL: Page Down triggered (one-time)")
-                        onPageDown()  // Swipe down = next page
+                        onPageUp()    // Swipe down = previous page
                     } else {
-                        Log.d("LauncherGestures", "VERTICAL: Page Up triggered (one-time)")
-                        onPageUp()    // Swipe up = previous page
+                        onPageDown()  // Swipe up = next page
                     }
                 }
                 // Horizontal navigation: switch between views
                 abs(totalDragX) > threshold -> {
                     gestureTriggered = true
                     if (totalDragX > 0) {
-                        Log.d("LauncherGestures", "HORIZONTAL: Navigate Left triggered (one-time) (AllApps → Home)")
                         onNavigateLeft()   // Swipe left = AllApps → Home
                     } else {
-                        Log.d("LauncherGestures", "HORIZONTAL: Navigate Right triggered (one-time) (Home → AllApps)")
                         onNavigateRight()  // Swipe right = Home → AllApps
                     }
                 }

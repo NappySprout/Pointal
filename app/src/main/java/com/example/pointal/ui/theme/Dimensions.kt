@@ -16,7 +16,7 @@ object Dimensions {
     val AppTextSize = 16.sp
     
     // ScrollableAppList Component
-    const val ItemsPerPage = 3
+    const val ItemsPerPage = 8
     
     // Gesture Thresholds
     val GestureThreshold = 50.dp

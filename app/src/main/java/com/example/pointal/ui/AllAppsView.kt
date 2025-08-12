@@ -1,6 +1,5 @@
 package com.example.pointal.ui
 
-import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,8 +30,6 @@ fun AllAppsView(
     onAppLongPress: (AppInfo) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Log.d("AllAppsView", "Rendering with ${apps.size} apps, currentPage=$currentPage, searchQuery='$searchQuery'")
-    
     Column(
         modifier = modifier.fillMaxWidth()
     ) {

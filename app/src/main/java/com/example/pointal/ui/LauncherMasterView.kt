@@ -1,6 +1,5 @@
 package com.example.pointal.ui
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -13,6 +12,8 @@ import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -20,6 +21,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.example.pointal.data.AppInfo
 import com.example.pointal.data.getAllLaunchableApps
+import com.example.pointal.data.HomeAppRepository
 import com.example.pointal.ui.AllAppsView
 import com.example.pointal.ui.HomeView
 import com.example.pointal.ui.components.AppContextMenu
@@ -44,6 +46,10 @@ fun LauncherMasterView(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    
+    // === Repository Instance ===
+    val homeAppRepository = remember { HomeAppRepository.create(context) }
+    val coroutineScope = rememberCoroutineScope()
     
     var currentView by remember { mutableStateOf(LauncherView.ALL_APPS) }
     
@@ -103,8 +109,7 @@ fun LauncherMasterView(
     LaunchedEffect(refreshTrigger) {
         // Load app lists (triggers on initial load and lifecycle refresh)
         allApps = getAllLaunchableApps(context)
-        // TODO: homeApps = getHomeApps() // Will be implemented with database integration
-        homeApps = emptyList() // Placeholder until HomeView is implemented
+        homeApps = homeAppRepository.getHomeAppsAsAppInfo(context)
     }
     
     // === Search Debounce Logic ===
@@ -138,43 +143,31 @@ fun LauncherMasterView(
                 if (!contextMenuVisible) {
                     Modifier.launcherGestures(
                 onPageUp = {
-                    Log.d("LauncherMasterView", "onPageUp callback triggered, currentView=$currentView")
                     // Vertical gesture: previous page
                     when (currentView) {
                         LauncherView.HOME -> {
-                            val oldPage = homeCurrentPage
                             homeCurrentPage = max(homeCurrentPage - 1, 0)
-                            Log.d("LauncherMasterView", "HOME: Page changed from $oldPage to $homeCurrentPage")
                         }
                         LauncherView.ALL_APPS -> {
-                            val oldPage = allAppsCurrentPage
                             allAppsCurrentPage = max(allAppsCurrentPage - 1, 0)
-                            Log.d("LauncherMasterView", "ALL_APPS: Page changed from $oldPage to $allAppsCurrentPage")
                         }
                     }
                 },
                 onPageDown = {
-                    Log.d("LauncherMasterView", "onPageDown callback triggered, currentView=$currentView")
                     // Vertical gesture: next page
                     when (currentView) {
                         LauncherView.HOME -> {
-                            val oldPage = homeCurrentPage
                             homeCurrentPage = min(homeCurrentPage + 1, maxHomePages)
-                            Log.d("LauncherMasterView", "HOME: Page changed from $oldPage to $homeCurrentPage (maxPages=$maxHomePages)")
                         }
                         LauncherView.ALL_APPS -> {
-                            val oldPage = allAppsCurrentPage
                             allAppsCurrentPage = min(allAppsCurrentPage + 1, maxAllAppsPages)
-                            Log.d("LauncherMasterView", "ALL_APPS: Page changed from $oldPage to $allAppsCurrentPage (maxPages=$maxAllAppsPages)")
                         }
                     }
                 },
                 onNavigateLeft = {
-                    Log.d("LauncherMasterView", "onNavigateLeft callback triggered, changing to HOME")
                     currentView = LauncherView.HOME
                 },
                 onNavigateRight = {
-                    Log.d("LauncherMasterView", "onNavigateRight callback triggered, changing to ALL_APPS")
                     currentView = LauncherView.ALL_APPS
                 }
                 ) } else {
@@ -239,13 +232,34 @@ fun LauncherMasterView(
                                     contextMenuApp?.openAppInfo(context)
                                 }
                                 "Remove from Home" -> {
-                                    // TODO: Implement remove from home logic
+                                    contextMenuApp?.let { app ->
+                                        coroutineScope.launch {
+                                            homeAppRepository.removeAppFromHome(app.packageName)
+                                            // Refresh home apps
+                                            homeApps = homeAppRepository.getHomeAppsAsAppInfo(context)
+                                        }
+                                    }
                                 }
                                 "Add to Home" -> {
-                                    // TODO: Implement add to home logic
+                                    contextMenuApp?.let { app ->
+                                        coroutineScope.launch {
+                                            homeAppRepository.addAppToHome(app.packageName)
+                                            // Refresh home apps
+                                            homeApps = homeAppRepository.getHomeAppsAsAppInfo(context)
+                                        }
+                                    }
                                 }
                                 "Uninstall" -> {
-                                    contextMenuApp?.uninstall(context)
+                                    contextMenuApp?.let { app ->
+                                        coroutineScope.launch {
+                                            // Remove from home first (safe even if not in home)
+                                            homeAppRepository.removeAppFromHome(app.packageName)
+                                            // Refresh home apps
+                                            homeApps = homeAppRepository.getHomeAppsAsAppInfo(context)
+                                        }
+                                        // Then trigger uninstall intent (immediate)
+                                        app.uninstall(context)
+                                    }
                                 }
                             }
                             hideContextMenu()
