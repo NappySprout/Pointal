@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import android.os.Process
 import com.example.pointal.data.AppInfo
 import com.example.pointal.ui.theme.Dimensions
 
@@ -97,7 +98,8 @@ fun AppContextMenuHomePreview() {
     val sampleApp = AppInfo(
         packageName = "com.example.calculator",
         appName = "Calculator",
-        icon = null
+        icon = null,
+        userHandle = Process.myUserHandle()
     )
     
     AppContextMenu(
@@ -113,7 +115,8 @@ fun AppContextMenuAllAppsPreview() {
     val sampleApp = AppInfo(
         packageName = "com.example.calculator",
         appName = "Calculator",
-        icon = null
+        icon = null,
+        userHandle = Process.myUserHandle()
     )
     
     AppContextMenu(

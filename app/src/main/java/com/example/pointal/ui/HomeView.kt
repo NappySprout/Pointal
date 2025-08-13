@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import android.os.Process
 import com.example.pointal.data.AppInfo
 import com.example.pointal.ui.components.ScrollableAppList
 import com.example.pointal.ui.theme.Dimensions
@@ -89,10 +90,11 @@ fun HomeViewEmptyPreview() {
 @Preview(showBackground = true)
 @Composable
 fun HomeViewWithAppsPreview() {
+    val userHandle = Process.myUserHandle()
     val sampleApps = listOf(
-        AppInfo("com.example.app1", "Calculator", null),
-        AppInfo("com.example.app2", "Chrome", null),
-        AppInfo("com.example.app3", "Gmail", null)
+        AppInfo("com.example.app1", "Calculator", null, userHandle),
+        AppInfo("com.example.app2", "Chrome", null, userHandle),
+        AppInfo("com.example.app3", "Gmail", null, userHandle)
     )
     
     HomeView(

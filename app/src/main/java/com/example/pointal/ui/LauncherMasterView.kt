@@ -19,6 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import android.content.Context
+import android.os.UserManager
 import com.example.pointal.data.AppInfo
 import com.example.pointal.data.getAllLaunchableApps
 import com.example.pointal.data.HomeAppRepository
@@ -236,7 +238,9 @@ fun LauncherMasterView(
                                 "Remove from Home" -> {
                                     contextMenuApp?.let { app ->
                                         coroutineScope.launch {
-                                            homeAppRepository.removeAppFromHome(app.packageName)
+                                            val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
+                                            val userSerialNumber = userManager.getSerialNumberForUser(app.userHandle)
+                                            homeAppRepository.removeAppFromHome(app.packageName, userSerialNumber)
                                             // Refresh home apps
                                             homeApps = homeAppRepository.getHomeAppsAsAppInfo(context)
                                         }
@@ -245,7 +249,9 @@ fun LauncherMasterView(
                                 "Add to Home" -> {
                                     contextMenuApp?.let { app ->
                                         coroutineScope.launch {
-                                            homeAppRepository.addAppToHome(app.packageName)
+                                            val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
+                                            val userSerialNumber = userManager.getSerialNumberForUser(app.userHandle)
+                                            homeAppRepository.addAppToHome(app.packageName, userSerialNumber)
                                             // Refresh home apps
                                             homeApps = homeAppRepository.getHomeAppsAsAppInfo(context)
                                         }
@@ -255,7 +261,9 @@ fun LauncherMasterView(
                                     contextMenuApp?.let { app ->
                                         coroutineScope.launch {
                                             // Remove from home first (safe even if not in home)
-                                            homeAppRepository.removeAppFromHome(app.packageName)
+                                            val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
+                                            val userSerialNumber = userManager.getSerialNumberForUser(app.userHandle)
+                                            homeAppRepository.removeAppFromHome(app.packageName, userSerialNumber)
                                             // Refresh home apps
                                             homeApps = homeAppRepository.getHomeAppsAsAppInfo(context)
                                         }

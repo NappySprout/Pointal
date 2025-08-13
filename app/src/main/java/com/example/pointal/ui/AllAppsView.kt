@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import android.os.Process
 import com.example.pointal.data.AppInfo
 import com.example.pointal.ui.components.ScrollableAppList
 import com.example.pointal.ui.theme.Dimensions
@@ -81,13 +82,14 @@ fun AllAppsView(
 @Preview(showBackground = true)
 @Composable
 fun AllAppsViewPreview() {
+    val userHandle = Process.myUserHandle()
     val sampleApps = listOf(
-        AppInfo("com.example.app1", "Calculator", null),
-        AppInfo("com.example.app2", "Chrome", null),
-        AppInfo("com.example.app3", "Gmail", null),
-        AppInfo("com.example.app4", "WhatsApp", null),
-        AppInfo("com.example.app5", "Spotify", null),
-        AppInfo("com.example.app6", "Instagram", null)
+        AppInfo("com.example.app1", "Calculator", null, userHandle),
+        AppInfo("com.example.app2", "Chrome", null, userHandle),
+        AppInfo("com.example.app3", "Gmail", null, userHandle),
+        AppInfo("com.example.app4", "WhatsApp", null, userHandle),
+        AppInfo("com.example.app5", "Spotify", null, userHandle),
+        AppInfo("com.example.app6", "Instagram", null, userHandle)
     )
     
     AllAppsView(
@@ -104,10 +106,11 @@ fun AllAppsViewPreview() {
 @Preview(showBackground = true)
 @Composable
 fun AllAppsViewWithSearchPreview() {
+    val userHandle = Process.myUserHandle()
     val sampleApps = listOf(
-        AppInfo("com.example.app1", "Calculator", null),
-        AppInfo("com.example.app2", "Chrome", null),
-        AppInfo("com.example.app3", "Gmail", null)
+        AppInfo("com.example.app1", "Calculator", null, userHandle),
+        AppInfo("com.example.app2", "Chrome", null, userHandle),
+        AppInfo("com.example.app3", "Gmail", null, userHandle)
     )
     
     AllAppsView(

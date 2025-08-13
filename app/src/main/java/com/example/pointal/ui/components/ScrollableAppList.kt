@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import android.os.Process
 import com.example.pointal.data.AppInfo
 import com.example.pointal.ui.theme.Dimensions
 
@@ -49,13 +50,14 @@ fun ScrollableAppList(
 @Preview(showBackground = true)
 @Composable
 fun ScrollableAppListPreview() {
+    val userHandle = Process.myUserHandle()
     val sampleApps = listOf(
-        AppInfo("com.example.app1", "Calculator", null),
-        AppInfo("com.example.app2", "Chrome", null),
-        AppInfo("com.example.app3", "Gmail", null),
-        AppInfo("com.example.app4", "WhatsApp", null),
-        AppInfo("com.example.app5", "Spotify", null),
-        AppInfo("com.example.app6", "Instagram", null)
+        AppInfo("com.example.app1", "Calculator", null, userHandle),
+        AppInfo("com.example.app2", "Chrome", null, userHandle),
+        AppInfo("com.example.app3", "Gmail", null, userHandle),
+        AppInfo("com.example.app4", "WhatsApp", null, userHandle),
+        AppInfo("com.example.app5", "Spotify", null, userHandle),
+        AppInfo("com.example.app6", "Instagram", null, userHandle)
     )
     
     ScrollableAppList(
@@ -69,14 +71,15 @@ fun ScrollableAppListPreview() {
 @Preview(showBackground = true)
 @Composable
 fun ScrollableAppListSecondPagePreview() {
+    val userHandle = Process.myUserHandle()
     val sampleApps = listOf(
-        AppInfo("com.example.app1", "Calculator", null),
-        AppInfo("com.example.app2", "Chrome", null),
-        AppInfo("com.example.app3", "Gmail", null),
-        AppInfo("com.example.app4", "WhatsApp", null),
-        AppInfo("com.example.app5", "Spotify", null),
-        AppInfo("com.example.app6", "Instagram", null),
-        AppInfo("com.example.app7", "YouTube", null)  // 7th app
+        AppInfo("com.example.app1", "Calculator", null, userHandle),
+        AppInfo("com.example.app2", "Chrome", null, userHandle),
+        AppInfo("com.example.app3", "Gmail", null, userHandle),
+        AppInfo("com.example.app4", "WhatsApp", null, userHandle),
+        AppInfo("com.example.app5", "Spotify", null, userHandle),
+        AppInfo("com.example.app6", "Instagram", null, userHandle),
+        AppInfo("com.example.app7", "YouTube", null, userHandle)  // 7th app
     )
     
     ScrollableAppList(

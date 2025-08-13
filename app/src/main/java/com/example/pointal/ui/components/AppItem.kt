@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.graphics.drawable.toBitmap
+import android.os.Process
 import com.example.pointal.data.AppInfo
 import com.example.pointal.ui.theme.Dimensions
 
@@ -90,7 +91,8 @@ fun AppItemPreview() {
     val sampleApp = AppInfo(
         packageName = "com.example.calculator",
         appName = "Calculator",
-        icon = null // Will show fallback black square
+        icon = null, // Will show fallback black square
+        userHandle = Process.myUserHandle()
     )
     
     AppItem(
@@ -106,7 +108,8 @@ fun AppItemLongNamePreview() {
     val sampleApp = AppInfo(
         packageName = "com.example.verylongname",
         appName = "Very Long Application Name That Should Be Truncated",
-        icon = null
+        icon = null,
+        userHandle = Process.myUserHandle()
     )
     
     AppItem(
